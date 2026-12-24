@@ -16,6 +16,8 @@ services:
       # Internal HTTP proxy on http://gluetun:8888 (not exposed to host)
       # Useful in Prowlarr -> Settings -> Indexers -> Indexer Proxies for ISP-blocked indexers
       - HTTPPROXY=on
+      # Internal-only control server auth (port 8000 is not exposed to host; used by Homepage VPN widget)
+      - HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE={"auth":"none"}
     volumes:
       - ${CONFIG_DIR}/gluetun:/gluetun
     ports:
@@ -125,6 +127,22 @@ services:
     ports:
       - 8096:8096
       - 7359:7359/udp # Local network client discovery
+    networks:
+      - media
+    restart: unless-stopped
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    environment:
+      - TZ=${TZ}
+      - HOMEPAGE_ALLOWED_HOSTS=*
+    volumes:
+      - ${CONFIG_DIR}/homepage:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro # Keeps container root so docker.sock works across Pi reinstalls
+      - /mnt/storage:/mnt/storage:ro
+    ports:
+      - 3000:3000
     networks:
       - media
     restart: unless-stopped

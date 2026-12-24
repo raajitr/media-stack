@@ -55,6 +55,7 @@ echo "=== Archiving .env and config/ -> ${ARCHIVE} ==="
     --exclude='config/jellyfin/cache' \
     --exclude='config/jellyfin/transcodes' \
     --exclude='config/jellyfin/log' \
+    --exclude='config/homepage/logs' \
     --exclude='config/*/logs' \
     --exclude='config/*/Backups' \
     .env config

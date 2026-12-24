@@ -7,6 +7,7 @@ Self-hosted Docker Compose media automation stack for Raspberry Pi 5 (ARM64):
 
 | Service | Purpose | URL |
 |---|---|---|
+| **Homepage** | Dashboard with quick links, live *arr stats, VPN IP & disk usage | `http://rpi.local:3000` |
 | **Jellyfin** | Media server (pair with Infuse in Direct Mode) | `http://rpi.local:8096` |
 | **qBittorrent** | Torrent client (routed through Surfshark VPN) | `http://rpi.local:8081` |
 | **Prowlarr** | Indexer manager | `http://rpi.local:9696` |

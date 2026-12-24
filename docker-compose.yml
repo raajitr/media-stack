@@ -21,7 +21,7 @@ services:
     volumes:
       - ${CONFIG_DIR}/gluetun:/gluetun
     ports:
-      - 8081:8081     # qBittorrent Web UI (8080 is used by appletv-alexa)
+      - 8081:8081     # qBittorrent Web UI
       - 6881:6881     # qBittorrent BitTorrent TCP
       - 6881:6881/udp # qBittorrent BitTorrent UDP
     networks:

@@ -29,7 +29,7 @@ Instructions for AI coding agents working with this self-hosted Raspberry Pi 5 m
    - `.env` (Surfshark WireGuard private key & addresses) and `config/` (all app SQLite DBs, credentials, `*arr` API keys, `config/homepage/services.yaml`) are `.gitignore`d and must never be committed.
    - Keep `.env` and `config/homepage/services.yaml` at `chmod 600`.
 2. **Do not bind host port `8080`.**
-   - Port `8080` on this Pi is used by other host services (`appletv-alexa`). Keep qBittorrent on `8081` (both host port and `WEBUI_PORT=8081` must match for qBittorrent CSRF checks).
+   - Keep qBittorrent on `8081` rather than `8080` so `8080` stays free for other host services (both host port and `WEBUI_PORT=8081` must match for qBittorrent CSRF checks).
 3. **Preserve the single-root `/data` volume layout (TRaSH Guides hardlinks).**
    - `qbittorrent` mounts `${MEDIA_DIR}/torrents:/data/torrents`; `sonarr`, `radarr`, and `bazarr` mount `${MEDIA_DIR}:/data`.
    - Do **not** split downloads and library into separate Docker volumes (e.g. `/downloads` + `/movies`), as that breaks atomic moves and hardlinks and doubles disk usage.

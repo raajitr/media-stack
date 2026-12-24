@@ -90,12 +90,25 @@ docker exec qbittorrent curl -s https://ipinfo.io/json
 
 ---
 
-## Skill 6: Optional Homepage Live Widgets (qBittorrent / Jellyfin)
+## Skill 6: Homepage Live Widgets (qBittorrent / Jellyfin)
 
-Edit `~/media-stack/config/homepage/services.yaml` (`chmod 600`, gitignored, backed up automatically):
+`~/media-stack/config/homepage/services.yaml` (`chmod 600`, gitignored, backed up automatically) wires live widgets over the internal `media` Docker network. Homepage reloads YAML changes automatically within a few seconds.
 
-- **qBittorrent live speeds:** uncomment the `widget:` block under `qBittorrent` and add your WebUI username/password.
-- **Jellyfin library & stream stats:** add under `Jellyfin`:
+- **qBittorrent live speeds without storing a plaintext password:**
+  1. Stop `qbittorrent` (`docker compose stop qbittorrent`) and enable Docker-bridge-only subnet bypass under `[WebUI]` in `~/media-stack/config/qbittorrent/qBittorrent/qBittorrent.conf`:
+     ```ini
+     AuthSubnetWhitelist=172.16.0.0/12
+     AuthSubnetWhitelistEnabled=true
+     ```
+     *(LAN and Tailscale browsers still require your qBittorrent login.)*
+  2. Start `qbittorrent` and configure the widget in `services.yaml`:
+     ```yaml
+     widget:
+       type: qbittorrent
+       url: http://gluetun:8081
+       enableLeechProgress: true
+     ```
+- **Jellyfin library & stream stats (optional):** add under `Jellyfin` in `services.yaml`:
   ```yaml
   widget:
     type: jellyfin
@@ -103,4 +116,3 @@ Edit `~/media-stack/config/homepage/services.yaml` (`chmod 600`, gitignored, bac
     key: YOUR_JELLYFIN_API_KEY
     enableBlocks: true
   ```
-Homepage reloads YAML changes automatically within a few seconds.

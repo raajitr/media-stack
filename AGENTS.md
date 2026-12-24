@@ -39,7 +39,7 @@ Instructions for AI coding agents working with this self-hosted Raspberry Pi 5 m
    - Use **`nickfedor/watchtower`** (NOT archived `containrrr/watchtower`, which fails on Docker Engine 29+ minimum API version).
    - Keep Gluetun's internal HTTP proxy (`8888`) and control server (`8000`) **unpublished** on the host — they are internal to the `media` Docker network only.
 5. **Storage, provisioning, & backup invariants:**
-   - `scripts/configure.sh` must remain **idempotent and non-destructive** (safe to re-run on an already-configured stack without duplicating clients/apps/profiles or overwriting user customizations).
+   - `scripts/configure.py` must remain **idempotent and non-destructive** (safe to re-run on an already-configured stack without duplicating clients/apps/profiles or overwriting user customizations).
    - Live app configs stay on the microSD card (`./config`) for fast SQLite I/O and HDD spin-down; consistent compressed backups live on `/mnt/storage/backups/media-stack/` (weekly Sunday 03:30 via `media-stack-backup.timer`, keeping 2 rolling snapshots).
    - `scripts/backup.sh` must refuse to run if `/mnt/storage` is not mounted and must always restart stopped app containers via an `EXIT` trap.
    - `scripts/restore.sh` must refuse to overwrite a non-empty `config/` directory unless `--force` is passed.

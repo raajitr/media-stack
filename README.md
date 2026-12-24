@@ -27,7 +27,7 @@ Self-hosted Docker Compose media automation stack for Raspberry Pi 5 (ARM64):
    ```bash
    cd ~/media-stack
    docker compose up -d
-   ./scripts/configure.sh
+   ./scripts/configure.py
    ```
 4. Verify qBittorrent is using Surfshark's IP (not your home IP):
    ```bash
@@ -40,13 +40,13 @@ Self-hosted Docker Compose media automation stack for Raspberry Pi 5 (ARM64):
 
 ## Remaining Manual Steps (Clean-Slate Setup Only)
 
-`scripts/configure.sh` automatically wires qBittorrent (save path, Docker-subnet bypass, 1.0 ratio / 12h seeding limit), Sonarr & Radarr (root folders + qBittorrent client), Prowlarr (Sonarr/Radarr sync + Gluetun VPN proxy), Bazarr (Sonarr/Radarr + English profile + 5 free providers), and Homepage (live *arr, VPN, and qBittorrent widgets).
+`scripts/configure.py` automatically wires qBittorrent (save path, Docker-subnet bypass, 1.0 ratio / 12h seeding limit), Sonarr & Radarr (root folders + qBittorrent client), Prowlarr (Sonarr/Radarr sync + Gluetun VPN proxy), Bazarr (Sonarr/Radarr + English profile + 5 free providers), and Homepage (live *arr, VPN, and qBittorrent widgets).
 
 On a brand-new setup without a backup, you only need to set your personal logins and pick indexers/libraries:
 
 1. **qBittorrent (`:8081`):** Change the temporary `admin` password in **Tools → Options → Web UI**.
 2. **Sonarr (`:8989`), Radarr (`:7878`), Prowlarr (`:9696`):** Create your Forms login; in Prowlarr, add your preferred indexers (tag `vpn` on any you want routed through `gluetun:8888`).
-3. **Jellyfin (`:8096`) & Infuse (Apple TV):** Complete the wizard, add `/data/movies` and `/data/tv` libraries, create an API key (**Dashboard → API Keys**), and optionally re-run `JELLYFIN_API_KEY=<key> ./scripts/configure.sh` to wire Jellyfin Connect in Sonarr & Radarr. In Infuse, connect to `http://rpi.local:8096` (**Direct Mode**).
+3. **Jellyfin (`:8096`) & Infuse (Apple TV):** Complete the wizard, add `/data/movies` and `/data/tv` libraries, create an API key (**Dashboard → API Keys**), and optionally re-run `JELLYFIN_API_KEY=<key> ./scripts/configure.py` to wire Jellyfin Connect in Sonarr & Radarr. In Infuse, connect to `http://rpi.local:8096` (**Direct Mode**).
 
 ## Backups & Zero-Click Restore on a Fresh Pi
 

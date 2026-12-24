@@ -36,16 +36,16 @@ Run the automated provisioning script after `docker compose up -d`:
 
 ```bash
 cd ~/media-stack
-./scripts/configure.sh
+./scripts/configure.py
 ```
 
-`configure.sh` automatically wires qBittorrent (`/data/torrents`, `172.16.0.0/12` subnet bypass, 1.0 ratio / 12h seeding limit), Sonarr & Radarr (root folders + qBittorrent client), Prowlarr (Sonarr/Radarr sync + Gluetun `vpn` proxy), Bazarr (Sonarr/Radarr + English profile + 5 free providers), and Homepage.
+`configure.py` automatically wires qBittorrent (`/data/torrents`, `172.16.0.0/12` subnet bypass, 1.0 ratio / 12h seeding limit), Sonarr & Radarr (root folders + qBittorrent client), Prowlarr (Sonarr/Radarr sync + Gluetun `vpn` proxy), Bazarr (Sonarr/Radarr + English profile + 5 free providers), and Homepage.
 
 Then complete only the personal/interactive items:
 
 1. **qBittorrent (`http://rpi.local:8081`):** Get temp password (`docker logs qbittorrent | grep -i password`) and set your permanent password in **Options → Web UI**.
 2. **Sonarr (`:8989`), Radarr (`:7878`), Prowlarr (`:9696`):** Create your Forms login; add indexers in Prowlarr (tag `vpn` on any you want routed via Surfshark).
-3. **Jellyfin (`:8096`) & Infuse (Apple TV):** Add **Movies** (`/data/movies`) and **Shows** (`/data/tv`) libraries, create a Jellyfin API key (**Dashboard → API Keys**), and re-run `JELLYFIN_API_KEY=<key> ./scripts/configure.sh` to auto-wire Jellyfin Connect in Sonarr & Radarr. In **Infuse**, add `http://rpi.local:8096` (**Direct Mode**).
+3. **Jellyfin (`:8096`) & Infuse (Apple TV):** Add **Movies** (`/data/movies`) and **Shows** (`/data/tv`) libraries, create a Jellyfin API key (**Dashboard → API Keys**), and re-run `JELLYFIN_API_KEY=<key> ./scripts/configure.py` to auto-wire Jellyfin Connect in Sonarr & Radarr. In **Infuse**, add `http://rpi.local:8096` (**Direct Mode**).
 
 ---
 

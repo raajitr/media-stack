@@ -30,30 +30,22 @@ The live VPN IP and country also appear on the **Gluetun VPN** card in Homepage 
 
 ---
 
-## Skill 3: One-Time Web UI Wiring (Brand-New Setup Without a Backup)
+## Skill 3: Clean-Slate Provisioning (Brand-New Setup Without a Backup)
 
-If starting from scratch (no backup archive to restore):
+Run the automated provisioning script after `docker compose up -d`:
 
-1. **qBittorrent (`http://rpi.local:8081`)**
-   - Get initial temporary password: `docker logs qbittorrent | grep -i password`
-   - **Options → Web UI**: set your permanent password → **Save**.
-   - **Options → Downloads**: set **Default Save Path** to `/data/torrents` → **Save**.
-2. **Sonarr (`:8989`) & Radarr (`:7878`)**
-   - Create Forms login.
-   - **Settings → Media Management → Add Root Folder**: `/data/tv` (Sonarr), `/data/movies` (Radarr).
-   - **Settings → Download Clients → `+` → qBittorrent**: Host `gluetun`, Port `8081`, your qBittorrent username/password → **Test** → **Save**.
-   - Copy each app's API key from **Settings → General**.
-3. **Prowlarr (`:9696`)**
-   - Create Forms login.
-   - **Settings → Apps → `+`**: add Sonarr (`http://sonarr:8989`) and Radarr (`http://radarr:7878`) with Prowlarr Server `http://prowlarr:9696` and their API keys.
-   - *(Optional, for ISP-blocked indexers)*: **Settings → Indexers → Indexer Proxies → `+` → HTTP Proxy**: Host `gluetun`, Port `8888`, Tag `vpn` → **Test** → **Save**. (Prowlarr requires at least one tag on an Indexer Proxy; empty tags mark it **Disabled**.)
-   - **Indexers → Add Indexer**: add indexers (tag `vpn` on any you want routed via Surfshark).
-4. **Bazarr (`:6767`)**
-   - Connect Sonarr (`sonarr:8989`) and Radarr (`radarr:7878`) with their API keys and add a subtitle provider.
-5. **Jellyfin (`:8096`) & Infuse (Apple TV)**
-   - Add **Movies** (`/data/movies`) and **Shows** (`/data/tv`) libraries.
-   - *(Optional)* Create a Jellyfin API key (**Dashboard → API Keys**) and add Jellyfin (`jellyfin:8096`) under **Settings → Connect** in Sonarr & Radarr.
-   - In **Infuse on Apple TV**, add Jellyfin (`http://rpi.local:8096`) in **Direct Mode**.
+```bash
+cd ~/media-stack
+./scripts/configure.sh
+```
+
+`configure.sh` automatically wires qBittorrent (`/data/torrents`, `172.16.0.0/12` subnet bypass, 1.0 ratio / 12h seeding limit), Sonarr & Radarr (root folders + qBittorrent client), Prowlarr (Sonarr/Radarr sync + Gluetun `vpn` proxy), Bazarr (Sonarr/Radarr + English profile + 5 free providers), and Homepage.
+
+Then complete only the personal/interactive items:
+
+1. **qBittorrent (`http://rpi.local:8081`):** Get temp password (`docker logs qbittorrent | grep -i password`) and set your permanent password in **Options → Web UI**.
+2. **Sonarr (`:8989`), Radarr (`:7878`), Prowlarr (`:9696`):** Create your Forms login; add indexers in Prowlarr (tag `vpn` on any you want routed via Surfshark).
+3. **Jellyfin (`:8096`) & Infuse (Apple TV):** Add **Movies** (`/data/movies`) and **Shows** (`/data/tv`) libraries, create a Jellyfin API key (**Dashboard → API Keys**), and re-run `JELLYFIN_API_KEY=<key> ./scripts/configure.sh` to auto-wire Jellyfin Connect in Sonarr & Radarr. In **Infuse**, add `http://rpi.local:8096` (**Direct Mode**).
 
 ---
 

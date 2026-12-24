@@ -18,6 +18,8 @@ import json
 import os
 import pathlib
 import re
+import shutil
+import string
 import subprocess
 import sys
 import time
@@ -26,6 +28,7 @@ import urllib.request
 
 STACK_DIR = pathlib.Path(__file__).resolve().parent.parent
 CFG = STACK_DIR / "config"
+HOMEPAGE_TEMPLATES = STACK_DIR / "homepage"
 
 
 def docker_cmd() -> list[str]:
@@ -384,137 +387,30 @@ def configure_homepage(
     hp_dir = CFG / "homepage"
     hp_dir.mkdir(parents=True, exist_ok=True)
 
-    def write_hp(filename: str, content: str, mode: int = 0o644) -> None:
-        target = hp_dir / filename
+    for src in sorted(HOMEPAGE_TEMPLATES.glob("*.yaml")):
+        target = hp_dir / src.name
         if target.exists() and not overwrite:
-            print(f"  homepage/{filename} already exists (keeping existing)")
-            return
-        target.write_text(content)
-        target.chmod(mode)
-        print(f"  Wrote homepage/{filename}")
+            print(f"  homepage/{src.name} already exists (keeping existing)")
+            continue
+        shutil.copyfile(src, target)
+        target.chmod(0o644)
+        print(f"  Copied homepage/{src.name}")
 
-    write_hp(
-        "settings.yaml",
-        """title: Pi Media Stack
-theme: dark
-color: slate
-headerStyle: clean
-layout:
-  Media & Downloads:
-    style: row
-    columns: 3
-  Automation (*arr):
-    style: row
-    columns: 4
-""",
-    )
-
-    write_hp(
-        "widgets.yaml",
-        """- resources:
-    label: Raspberry Pi 5
-    cpu: true
-    memory: true
-    cputemp: true
-    disk: /mnt/storage
-- datetime:
-    text_size: xl
-    format:
-      dateStyle: short
-      timeStyle: short
-      hourCycle: h23
-""",
-    )
-
-    write_hp(
-        "docker.yaml",
-        """rpi:
-  socket: /var/run/docker.sock
-""",
-    )
-
-    write_hp("bookmarks.yaml", "[]\n")
-
-    write_hp(
-        "services.yaml",
-        f"""- Media & Downloads:
-    - Jellyfin:
-        icon: jellyfin.png
-        href: http://{host_name}:8096
-        description: Media Server (Infuse)
-        server: rpi
-        container: jellyfin
-        siteMonitor: http://jellyfin:8096
-
-    - qBittorrent:
-        icon: qbittorrent.png
-        href: http://{host_name}:8081
-        description: Torrent Client (Surfshark VPN)
-        server: rpi
-        container: qbittorrent
-        widget:
-          type: qbittorrent
-          url: http://gluetun:8081
-          enableLeechProgress: true
-
-    - Gluetun VPN:
-        icon: gluetun.png
-        description: Surfshark WireGuard Tunnel
-        server: rpi
-        container: gluetun
-        widget:
-          type: gluetun
-          url: http://gluetun:8000
-          version: 2
-          fields: ["public_ip", "country"]
-
-- Automation (*arr):
-    - Sonarr:
-        icon: sonarr.png
-        href: http://{host_name}:8989
-        description: TV Shows
-        server: rpi
-        container: sonarr
-        widget:
-          type: sonarr
-          url: http://sonarr:8989
-          key: {sonarr_key}
-
-    - Radarr:
-        icon: radarr.png
-        href: http://{host_name}:7878
-        description: Movies
-        server: rpi
-        container: radarr
-        widget:
-          type: radarr
-          url: http://radarr:7878
-          key: {radarr_key}
-
-    - Prowlarr:
-        icon: prowlarr.png
-        href: http://{host_name}:9696
-        description: Indexers
-        server: rpi
-        container: prowlarr
-        widget:
-          type: prowlarr
-          url: http://prowlarr:9696
-          key: {prowlarr_key}
-
-    - Bazarr:
-        icon: bazarr.png
-        href: http://{host_name}:6767
-        description: Subtitles
-        server: rpi
-        container: bazarr
-        widget:
-          type: bazarr
-          url: http://bazarr:6767
-          key: {bazarr_key}
-""",
-        mode=0o600,
-    )
+    services_target = hp_dir / "services.yaml"
+    if services_target.exists() and not overwrite:
+        print("  homepage/services.yaml already exists (keeping existing)")
+    else:
+        tmpl = string.Template((HOMEPAGE_TEMPLATES / "services.yaml.template").read_text())
+        rendered = tmpl.substitute(
+            HOST_NAME=host_name,
+            SONARR_API_KEY=sonarr_key,
+            RADARR_API_KEY=radarr_key,
+            PROWLARR_API_KEY=prowlarr_key,
+            BAZARR_API_KEY=bazarr_key,
+        )
+        services_target.write_text(rendered)
+        services_target.chmod(0o600)
+        print("  Rendered homepage/services.yaml")
 
 
 def main() -> int:

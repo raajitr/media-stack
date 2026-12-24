@@ -1,0 +1,2 @@
+rpi:
+  socket: /var/run/docker.sock

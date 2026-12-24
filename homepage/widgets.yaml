@@ -1,0 +1,12 @@
+- resources:
+    label: Raspberry Pi 5
+    cpu: true
+    memory: true
+    cputemp: true
+    disk: /mnt/storage
+- datetime:
+    text_size: xl
+    format:
+      dateStyle: short
+      timeStyle: short
+      hourCycle: h23

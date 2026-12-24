@@ -1,0 +1,11 @@
+title: Pi Media Stack
+theme: dark
+color: slate
+headerStyle: clean
+layout:
+  Media & Downloads:
+    style: row
+    columns: 3
+  Automation (*arr):
+    style: row
+    columns: 4
